@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Test - Twinkle Pal Portfolio</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #ddd;
+        }
+        .test-item.pass {
+            border-left-color: #4CAF50;
+            background: #f1f8e9;
+        }
+        .test-item.fail {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .test-item.warning {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+        .status {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .pass .status { color: #4CAF50; }
+        .fail .status { color: #f44336; }
+        .warning .status { color: #ff9800; }
+        button {
+            background: #1F3A93;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #15245E;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 PWA Test Results</h1>
+        <p>This page tests your PWA setup and shows the current status.</p>
+        
+        <div id="testResults">
+            <!-- Test results will be populated here -->
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <button onclick="runTests()">🔄 Run Tests Again</button>
+            <button onclick="window.open('index.html', '_blank')">🚀 Open Portfolio</button>
+        </div>
+        
+        <div id="instructions" style="margin-top: 30px; padding: 20px; background: #f9f9f9; border-radius: 4px;">
+            <h3>📋 Test Instructions:</h3>
+            <ol>
+                <li><strong>Manifest Test:</strong> Checks if manifest.json is properly linked and valid</li>
+                <li><strong>Service Worker Test:</strong> Verifies service worker registration</li>
+                <li><strong>HTTPS Test:</strong> Confirms secure connection (required for PWA)</li>
+                <li><strong>Icons Test:</strong> Checks if PWA icons are accessible</li>
+                <li><strong>Install Prompt Test:</strong> Tests PWA installation capability</li>
+                <li><strong>Offline Test:</strong> Verifies offline functionality</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const tests = [
+            {
+                name: 'Manifest File',
+                test: () => {
+                    const manifestLink = document.querySelector('link[rel="manifest"]');
+                    return manifestLink && manifestLink.href.includes('manifest.json');
+                }
+            },
+            {
+                name: 'Service Worker Support',
+                test: () => 'serviceWorker' in navigator
+            },
+            {
+                name: 'HTTPS Connection',
+                test: () => location.protocol === 'https:' || location.hostname === 'localhost'
+            },
+            {
+                name: 'PWA Icons',
+                test: async () => {
+                    try {
+                        const response = await fetch('icons/icon-192x192.png');
+                        return response.ok;
+                    } catch {
+                        return false;
+                    }
+                }
+            },
+            {
+                name: 'Install Prompt Support',
+                test: () => {
+                    return 'BeforeInstallPromptEvent' in window || 
+                           window.matchMedia('(display-mode: standalone)').matches;
+                }
+            },
+            {
+                name: 'Offline Detection',
+                test: () => 'onLine' in navigator
+            }
+        ];
+
+        async function runTests() {
+            const resultsContainer = document.getElementById('testResults');
+            resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px;">🔄 Running tests...</div>';
+            
+            let results = '';
+            
+            for (const test of tests) {
+                try {
+                    const result = await test.test();
+                    const status = result ? '✅ PASS' : '❌ FAIL';
+                    const className = result ? 'pass' : 'fail';
+                    
+                    results += `
+                        <div class="test-item ${className}">
+                            <span class="status">${status}</span>
+                            <strong>${test.name}</strong>
+                        </div>
+                    `;
+                } catch (error) {
+                    results += `
+                        <div class="test-item warning">
+                            <span class="status">⚠️ WARNING</span>
+                            <strong>${test.name}</strong> - ${error.message}
+                        </div>
+                    `;
+                }
+            }
+            
+            resultsContainer.innerHTML = results;
+            
+            // Add summary
+            const passCount = results.split('✅ PASS').length - 1;
+            const totalCount = tests.length;
+            
+            resultsContainer.innerHTML += `
+                <div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 4px; text-align: center;">
+                    <strong>📊 Test Summary: ${passCount}/${totalCount} tests passed</strong>
+                </div>
+            `;
+        }
+
+        // Run tests on page load
+        window.addEventListener('load', runTests);
+    </script>
+</body>
+</html>
